@@ -563,6 +563,38 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.backend_http_settings == null || alltrue([for item in v.backend_http_settings : (contains(["Disabled", "Enabled"], item.cookie_based_affinity))])
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.backend_http_settings == null || alltrue([for item in v.backend_http_settings : (contains(["Http", "Https"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Http, Https"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.backend_http_settings == null || alltrue([for item in v.backend_http_settings : (item.affinity_cookie_name == null || (length(item.affinity_cookie_name) > 0))])
       )
     ])
@@ -619,6 +651,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        v.backend == null || alltrue([for item in v.backend : (contains(["Tcp", "Tls"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Tcp, Tls"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.backend == null || alltrue([for item in v.backend : (item.host_name == null || (length(item.host_name) > 0))])
       )
     ])
@@ -635,10 +675,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        alltrue([for item in v.frontend_ip_configuration : (item.private_ip_address_allocation == null || (contains(["Dynamic", "Static"], item.private_ip_address_allocation)))])
+      )
+    ])
+    error_message = "must be one of: Dynamic, Static"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.http_listener == null || alltrue([for item in v.http_listener : (contains(["Http", "Https"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Http, Https"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.http_listener == null || alltrue([for item in v.http_listener : (item.host_names == null || (alltrue([for x in item.host_names : length(x) > 0])))])
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.http_listener == null || alltrue([for item in v.http_listener : (item.custom_error_configuration == null || alltrue([for item in item.custom_error_configuration : (contains(["HttpStatus500", "HttpStatus504", "HttpStatus503", "HttpStatus502", "HttpStatus400", "HttpStatus408", "HttpStatus405", "HttpStatus404", "HttpStatus403"], item.status_code))]))])
+      )
+    ])
+    error_message = "must be one of: HttpStatus500, HttpStatus504, HttpStatus503, HttpStatus502, HttpStatus400, HttpStatus408, HttpStatus405, HttpStatus404, HttpStatus403"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.listener == null || alltrue([for item in v.listener : (contains(["Tcp", "Tls"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Tcp, Tls"
   }
   validation {
     condition = alltrue([
@@ -663,6 +735,22 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.private_link_configuration == null || alltrue([for item in v.private_link_configuration : (alltrue([for item in item.ip_configuration : (contains(["Dynamic", "Static"], item.private_ip_address_allocation))]))])
+      )
+    ])
+    error_message = "must be one of: Dynamic, Static"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.request_routing_rule == null || alltrue([for item in v.request_routing_rule : (contains(["Basic", "PathBasedRouting"], item.rule_type))])
+      )
+    ])
+    error_message = "must be one of: Basic, PathBasedRouting"
   }
   validation {
     condition = alltrue([
@@ -707,6 +795,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        v.redirect_configuration == null || alltrue([for item in v.redirect_configuration : (contains(["Found", "Permanent", "SeeOther", "Temporary"], item.redirect_type))])
+      )
+    ])
+    error_message = "must be one of: Found, Permanent, SeeOther, Temporary"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.redirect_configuration == null || alltrue([for item in v.redirect_configuration : (item.target_listener_name == null || (length(item.target_listener_name) > 0))])
       )
     ])
@@ -739,6 +835,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        contains(["Basic", "Standard_Large", "Standard_Medium", "Standard_Small", "Standard_v2", "WAF_Large", "WAF_Medium", "WAF_v2"], v.sku.name)
+      )
+    ])
+    error_message = "must be one of: Basic, Standard_Large, Standard_Medium, Standard_Small, Standard_v2, WAF_Large, WAF_Medium, WAF_v2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        contains(["Basic", "Standard", "Standard_v2", "WAF", "WAF_v2"], v.sku.tier)
+      )
+    ])
+    error_message = "must be one of: Basic, Standard, Standard_v2, WAF, WAF_v2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.trusted_root_certificate == null || alltrue([for item in v.trusted_root_certificate : (length(item.name) > 0)])
       )
     ])
@@ -755,10 +867,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        v.ssl_policy == null || (v.ssl_policy.disabled_protocols == null || (alltrue([for x in v.ssl_policy.disabled_protocols : contains(["TLSv1_1", "TLSv1_3", "TLSv1_2", "TLSv1_0"], x)])))
+      )
+    ])
+    error_message = "must be one of: TLSv1_1, TLSv1_3, TLSv1_2, TLSv1_0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_policy == null || (v.ssl_policy.policy_type == null || (contains(["Custom", "CustomV2", "Predefined"], v.ssl_policy.policy_type)))
+      )
+    ])
+    error_message = "must be one of: Custom, CustomV2, Predefined"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_policy == null || (v.ssl_policy.cipher_suites == null || (alltrue([for x in v.ssl_policy.cipher_suites : contains(["TLS_DHE_DSS_WITH_AES_128_CBC_SHA", "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256", "TLS_DHE_DSS_WITH_AES_256_CBC_SHA", "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256", "TLS_DHE_DSS_WITH_3DES_EDE_CBC_SHA", "TLS_DHE_RSA_WITH_AES_128_CBC_SHA", "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_DHE_RSA_WITH_AES_256_CBC_SHA", "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_RSA_WITH_AES_128_CBC_SHA", "TLS_RSA_WITH_AES_128_CBC_SHA256", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_AES_256_CBC_SHA", "TLS_RSA_WITH_AES_256_CBC_SHA256", "TLS_RSA_WITH_AES_256_GCM_SHA384", "TLS_RSA_WITH_3DES_EDE_CBC_SHA"], x)])))
+      )
+    ])
+    error_message = "must be one of: TLS_DHE_DSS_WITH_AES_128_CBC_SHA, TLS_DHE_DSS_WITH_AES_128_CBC_SHA256, TLS_DHE_DSS_WITH_AES_256_CBC_SHA, TLS_DHE_DSS_WITH_AES_256_CBC_SHA256, TLS_DHE_DSS_WITH_3DES_EDE_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_GCM_SHA256, TLS_DHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA256, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_policy == null || (v.ssl_policy.min_protocol_version == null || (contains(["TLSv1_1", "TLSv1_3", "TLSv1_2", "TLSv1_0"], v.ssl_policy.min_protocol_version)))
+      )
+    ])
+    error_message = "must be one of: TLSv1_1, TLSv1_3, TLSv1_2, TLSv1_0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.probe == null || alltrue([for item in v.probe : (item.interval >= 1 && item.interval <= 86400)])
       )
     ])
     error_message = "must be between 1 and 86400"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.probe == null || alltrue([for item in v.probe : (contains(["Http", "Https", "Tcp", "Tls"], item.protocol))])
+      )
+    ])
+    error_message = "must be one of: Http, Https, Tcp, Tls"
   }
   validation {
     condition = alltrue([
@@ -843,6 +995,46 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        v.ssl_profile == null || alltrue([for item in v.ssl_profile : (item.verify_client_certificate_revocation == null || (contains(["OCSP"], item.verify_client_certificate_revocation)))])
+      )
+    ])
+    error_message = "must be one of: OCSP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_profile == null || alltrue([for item in v.ssl_profile : (item.ssl_policy == null || (item.ssl_policy.disabled_protocols == null || (alltrue([for x in item.ssl_policy.disabled_protocols : contains(["TLSv1_1", "TLSv1_3", "TLSv1_2", "TLSv1_0"], x)]))))])
+      )
+    ])
+    error_message = "must be one of: TLSv1_1, TLSv1_3, TLSv1_2, TLSv1_0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_profile == null || alltrue([for item in v.ssl_profile : (item.ssl_policy == null || (item.ssl_policy.policy_type == null || (contains(["Custom", "CustomV2", "Predefined"], item.ssl_policy.policy_type))))])
+      )
+    ])
+    error_message = "must be one of: Custom, CustomV2, Predefined"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_profile == null || alltrue([for item in v.ssl_profile : (item.ssl_policy == null || (item.ssl_policy.cipher_suites == null || (alltrue([for x in item.ssl_policy.cipher_suites : contains(["TLS_DHE_DSS_WITH_AES_128_CBC_SHA", "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256", "TLS_DHE_DSS_WITH_AES_256_CBC_SHA", "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256", "TLS_DHE_DSS_WITH_3DES_EDE_CBC_SHA", "TLS_DHE_RSA_WITH_AES_128_CBC_SHA", "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_DHE_RSA_WITH_AES_256_CBC_SHA", "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA", "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_RSA_WITH_AES_128_CBC_SHA", "TLS_RSA_WITH_AES_128_CBC_SHA256", "TLS_RSA_WITH_AES_128_GCM_SHA256", "TLS_RSA_WITH_AES_256_CBC_SHA", "TLS_RSA_WITH_AES_256_CBC_SHA256", "TLS_RSA_WITH_AES_256_GCM_SHA384", "TLS_RSA_WITH_3DES_EDE_CBC_SHA"], x)]))))])
+      )
+    ])
+    error_message = "must be one of: TLS_DHE_DSS_WITH_AES_128_CBC_SHA, TLS_DHE_DSS_WITH_AES_128_CBC_SHA256, TLS_DHE_DSS_WITH_AES_256_CBC_SHA, TLS_DHE_DSS_WITH_AES_256_CBC_SHA256, TLS_DHE_DSS_WITH_3DES_EDE_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_GCM_SHA256, TLS_DHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA256, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_3DES_EDE_CBC_SHA"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.ssl_profile == null || alltrue([for item in v.ssl_profile : (item.ssl_policy == null || (item.ssl_policy.min_protocol_version == null || (contains(["TLSv1_1", "TLSv1_3", "TLSv1_2", "TLSv1_0"], item.ssl_policy.min_protocol_version))))])
+      )
+    ])
+    error_message = "must be one of: TLSv1_1, TLSv1_3, TLSv1_2, TLSv1_0"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.url_path_map == null || alltrue([for item in v.url_path_map : (item.default_redirect_configuration_name == null || (length(item.default_redirect_configuration_name) > 0))])
       )
     ])
@@ -875,6 +1067,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        v.waf_configuration == null || (contains(["Detection", "Prevention"], v.waf_configuration.firewall_mode))
+      )
+    ])
+    error_message = "must be one of: Detection, Prevention"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.waf_configuration == null || (v.waf_configuration.file_upload_limit_mb == null || (v.waf_configuration.file_upload_limit_mb >= 1 && v.waf_configuration.file_upload_limit_mb <= 750))
       )
     ])
@@ -899,10 +1099,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_gateways : (
+        v.waf_configuration == null || (v.waf_configuration.exclusion == null || alltrue([for item in v.waf_configuration.exclusion : (contains(["RequestArgKeys", "RequestArgNames", "RequestArgValues", "RequestCookieKeys", "RequestCookieNames", "RequestCookieValues", "RequestHeaderKeys", "RequestHeaderNames", "RequestHeaderValues"], item.match_variable))]))
+      )
+    ])
+    error_message = "must be one of: RequestArgKeys, RequestArgNames, RequestArgValues, RequestCookieKeys, RequestCookieNames, RequestCookieValues, RequestHeaderKeys, RequestHeaderNames, RequestHeaderValues"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.waf_configuration == null || (v.waf_configuration.exclusion == null || alltrue([for item in v.waf_configuration.exclusion : (item.selector_match_operator == null || (contains(["Contains", "EndsWith", "Equals", "EqualsAny", "StartsWith"], item.selector_match_operator)))]))
+      )
+    ])
+    error_message = "must be one of: Contains, EndsWith, Equals, EqualsAny, StartsWith"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
         v.waf_configuration == null || (v.waf_configuration.exclusion == null || alltrue([for item in v.waf_configuration.exclusion : (item.selector == null || (length(item.selector) > 0))]))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_gateways : (
+        v.custom_error_configuration == null || alltrue([for item in v.custom_error_configuration : (contains(["HttpStatus500", "HttpStatus504", "HttpStatus503", "HttpStatus502", "HttpStatus400", "HttpStatus408", "HttpStatus405", "HttpStatus404", "HttpStatus403"], item.status_code))])
+      )
+    ])
+    error_message = "must be one of: HttpStatus500, HttpStatus504, HttpStatus503, HttpStatus502, HttpStatus400, HttpStatus408, HttpStatus405, HttpStatus404, HttpStatus403"
   }
   validation {
     condition = alltrue([
@@ -912,6 +1136,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 84 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 56 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
