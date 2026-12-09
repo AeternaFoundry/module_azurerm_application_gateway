@@ -330,6 +330,16 @@ resource "azurerm_application_gateway" "application_gateways" {
     }
   }
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "trusted_client_certificate" {
     for_each = each.value.trusted_client_certificate != null ? each.value.trusted_client_certificate : []
     content {

@@ -184,6 +184,11 @@ Optional:
         - trusted_client_certificate_names (optional)
         - verify_client_certificate_issuer_dn (optional)
         - verify_client_certificate_revocation (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - trusted_client_certificate (block):
         - data (required)
         - name (required)
@@ -267,6 +272,12 @@ EOT
       data = string
       name = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
     ssl_profile = optional(list(object({
       name = string
       ssl_policy = optional(object({
@@ -346,15 +357,6 @@ EOT
       target_listener_name = optional(string)
       target_url           = optional(string)
     })))
-    listener = optional(list(object({
-      frontend_ip_configuration_name = string
-      frontend_port_name             = string
-      host_names                     = optional(set(string))
-      name                           = string
-      protocol                       = string
-      ssl_certificate_name           = optional(string)
-      ssl_profile_name               = optional(string)
-    })))
     private_link_configuration = optional(list(object({
       ip_configuration = list(object({
         name                          = string
@@ -380,6 +382,15 @@ EOT
         redirect_configuration_name = optional(string)
         rewrite_rule_set_name       = optional(string)
       }))
+    })))
+    listener = optional(list(object({
+      frontend_ip_configuration_name = string
+      frontend_port_name             = string
+      host_names                     = optional(set(string))
+      name                           = string
+      protocol                       = string
+      ssl_certificate_name           = optional(string)
+      ssl_profile_name               = optional(string)
     })))
     identity = optional(object({
       identity_ids = optional(set(string))
